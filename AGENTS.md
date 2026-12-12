@@ -144,6 +144,9 @@ Performance (measured): startup 0.9 s; filtered search 0.01–0.05 s; first `des
 | `embeddings` | `(sample_id, model, dim, dtype, vector BLOB)` for clap (512), effnet (1280), mert (768) |
 | `samples_fts` | FTS5 over names, tags, genre, lyrics (query with `samples_fts match ...`, not an alias) |
 
+Spoken-word samples found by the analyzer's speech probe have `category = 'vocal'`, `variant = 'spoken'` and
+their transcript in `lyrics` (no tool filter for `variant` yet; use `run_sql` or `text`).
+
 Main columns: `type`, `category`, `role`, `variant`, `genre` / `genre_parent` / `genre_conf` / `genre_source`,
 `genre_styles`, `genre_from_names`, `mood`, `mood_theme`, `instruments`, `tags`, `lyrics`, `has_words`,
 `vocal_language`, `bpm`, `bars`, `swing_percent`, `key`, `camelot`, `root_note` / `root_pc` / `root_midi`,
