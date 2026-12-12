@@ -9,7 +9,7 @@ namespace SampleIndex.Serve;
 internal static class Server
 {
     const string Instructions = """
-        Search a local sample library (~137k WAV/AIFF/RX2 samples in 250 packs) analysed for type,
+        Search a local sample library (~137k WAV/AIFF/RX2/MP3 samples in 250 packs) analysed for type,
         category, role, genre, tempo, key, root note, loudness, timbre, lyrics and transcribed MIDI.
 
         - search_samples: filters plus optional words from file/folder names, tags, genres and lyrics.

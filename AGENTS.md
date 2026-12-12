@@ -71,7 +71,7 @@ Common options: `--root J:\Wav` (default), `--distro Ubuntu-26.04`, `--analyzer 
 ## Adding new samples / re-indexing
 
 1. Put each new pack in its own **top-level folder** under `J:\Wav` (subfolders are fine; `_analysis` and
-   folders starting with `.` are ignored).
+   folders starting with `.` are ignored). Formats analyzed: WAV, AIFF, RX2 and MP3.
 2. `SampleIndex.exe run --stage2` — analyzes only the new packs, then rebuilds the index. The MCP server can
    stay running; it notices the new build on its next call and reloads its vectors.
 3. Changed or added files inside an existing pack: `SampleIndex.exe run --stage2 --pack "<folder name>"`
