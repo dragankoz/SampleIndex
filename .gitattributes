@@ -1,0 +1,3 @@
+# Keep LF everywhere (files are written with LF); the tokenizer files must stay byte-exact.
+* text=auto eol=lf
+models/** -text

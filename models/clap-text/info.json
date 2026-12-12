@@ -1,0 +1,11 @@
+{
+ "model": "laion/larger_clap_music_and_speech",
+ "revision": "195c3a3e68faebb3e2088b9a79e79b43ddbda76b",
+ "max_length": 512,
+ "bos": 0,
+ "eos": 2,
+ "pad": 1,
+ "unk": 3,
+ "add_prefix_space": false,
+ "onnx_vs_torch_min_cosine": 0.9999998211860657
+}

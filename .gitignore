@@ -1,0 +1,16 @@
+# Build output and IDE state
+bin/
+obj/
+.vs/
+*.user
+
+# CLAP text model weights (501 MB, over GitHub's 100 MB limit).
+# Rebuild with ~/sample-analyzer/scripts/export_clap_text.py; the tokenizer files stay tracked.
+models/clap-text/clap_text.onnx
+
+# Run logs and databases
+*.log
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
