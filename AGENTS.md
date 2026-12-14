@@ -78,6 +78,9 @@ Common options: `--root J:\Wav` (default), `--distro Ubuntu-26.04`, `--analyzer 
    (repeat `--pack` for several).
 4. Look for `FAILED`, `failures` and `analyzer exited with code` in the output. Logs of past runs and the
    PowerShell wrappers used for the big runs are in `logs\` (`*.log` files are not in git).
+5. After a change to stage 2 in the analyzer, `logs\stage2-redo.ps1` redoes stage 2 on every pack (~6 h with the
+   current code), then rebuilds the index. To resume after a stop, pass `-From "<pack folder name>"`: that pack
+   starts over and the packs sorted before it are skipped. Without `-From` it redoes all 250 packs.
 
 Timings from the full run: stage 2 on all 250 packs took ~4.5 h on the RTX 4070 laptop; the index takes ~1 minute.
 
@@ -145,7 +148,10 @@ Performance (measured): startup 0.9 s; filtered search 0.01–0.05 s; first `des
 | `samples_fts` | FTS5 over names, tags, genre, lyrics (query with `samples_fts match ...`, not an alias) |
 
 Spoken-word samples found by the analyzer's speech probe have `category = 'vocal'`, `variant = 'spoken'` and
-their transcript in `lyrics` (no tool filter for `variant` yet; use `run_sql` or `text`).
+their transcript in `lyrics` (no tool filter for `variant` yet; use `run_sql` or `text`). After the 2026-12-14 redo
+that is 1,181 samples in 39 packs. About 140 of them are clear singing, not speech (Siren by Veela, Spiritual
+Voices, Kate Lesing, the Mandy Jones demo songs), and the probe also made them `one-shot`, even the 128 BPM loops.
+See the analyzer's known issues.
 
 Main columns: `type`, `category`, `role`, `variant`, `genre` / `genre_parent` / `genre_conf` / `genre_source`,
 `genre_styles`, `genre_from_names`, `mood`, `mood_theme`, `instruments`, `tags`, `lyrics`, `has_words`,
@@ -159,8 +165,8 @@ loudness (`lufs`, `true_peak_dbtp`, `rms_dbfs`, …), stereo, envelope (`attack_
 except for fx-type categories, the audio model's first style with probability ≥ 0.15 that is not a catch-all
 (Experimental, Abstract, Musique Concrète, Sound Collage, Noise, Non-Music, Children's) (`genre_source = audio`).
 
-Library state (2026-12-12): 250 packs, 136,717 samples, 408,254 embeddings, 3.8 GB; 68,664 samples have a genre
-(41,161 from names, 27,503 from audio); 19,544 review items.
+Library state (2026-12-14, after the stage-2 redo): 250 packs, 137,365 samples, 410,198 embeddings, 3.8 GB;
+68,614 samples have a genre (41,161 from names, 27,453 from audio); 11,054 have lyrics; 19,510 review items.
 
 ## Files and locations
 
