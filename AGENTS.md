@@ -68,6 +68,27 @@ J:\Wav\<pack>\...audio...          (library root; every top-level folder is a "p
 
 Common options: `--root J:\Wav` (default), `--distro Ubuntu-26.04`, `--analyzer ~/sample-analyzer`, `--rex-dll PATH`.
 
+### Code map
+
+| File | Role |
+|---|---|
+| `Program.cs` | Command dispatch, `Options` (argument parsing), `Library` (pack folders under the root, `_analysis`), JSON helpers |
+| `Runner.cs` | `run`: rex → stage 1 → stage 2 through `wsl.exe` (output streamed) → index |
+| `Rex.cs` | `rex`: wrapper over the REX Shared Library; writes float WAV + info JSON (tempo, slices, creator) |
+| `Indexer.cs` | `index`: flattens every `metadata.json` + embedding sidecar into `samples.db` (`Cols`, `SchemaVersion`) |
+| `Genre.cs` | Picks one genre per sample and spells genres one way (rules under "The index") |
+| `Serve\` | The MCP server (see "The MCP server") |
+| `logs\` | PowerShell wrappers for the long runs, and their logs |
+
+| Script in `logs\` | What it did |
+|---|---|
+| `stage2-redo.ps1` | Redo stage 2 on all packs (or `-OnlyFile` list, resumable with `-From`), then rebuild the index. The one to reuse. |
+| `full-run.ps1` | First full run: `run --stage2 --workers 12` with a new build in `bin\publish-next`, then copied it over `bin\publish` |
+| `stage2-chain.ps1` | Waited for a running stage 1 to finish, then ran stage 2 on every pack, installed the new build and re-indexed |
+| `restart.ps1` | One-off: redid 7 packs analyzed under older review rules, then continued the library run |
+
+Each writes `logs\<name>-<yyyyMMdd-HHmm>.log` (not in git). They filter TensorFlow/CUDA start-up noise out of the log.
+
 ## Adding new samples / re-indexing
 
 1. Put each new pack in its own **top-level folder** under `J:\Wav` (subfolders are fine; `_analysis` and
@@ -83,7 +104,8 @@ Common options: `--root J:\Wav` (default), `--distro Ubuntu-26.04`, `--analyzer 
    starts over and the packs sorted before it are skipped. Without `-From` it redoes all 250 packs. To redo only
    some packs, pass `-OnlyFile packs.txt` (one pack folder name per line, UTF-8).
 
-Timings from the full run: stage 2 on all 250 packs took ~4.5 h on the RTX 4070 laptop; the index takes ~1 minute.
+Timings on the RTX 4070 laptop: stage 2 on all 250 packs took 4.5 h in the first run and ~6 h since the speech
+probe was added; a new pack of ~1,000 files takes a few minutes per stage; the index takes ~1 minute.
 
 ## The MCP server
 
@@ -92,6 +114,26 @@ Registered as **sample-library** (command `E:\Dev\SampleIndex\bin\publish\Sample
 - the Claude desktop app: `%APPDATA%\Claude\claude_desktop_config.json` (the MSIX install sees the same file under
   `%LOCALAPPDATA%\Packages\Claude_pzs8sxrjxfjjc\LocalCache\Roaming\Claude\`) — restart the app after changes;
 - Claude Code, user scope: `mcpServers` in `C:\Users\dragan\.claude.json` — new sessions pick it up.
+
+To register it again (new machine, other path), add this to the desktop app's `claude_desktop_config.json`:
+
+```json
+{ "mcpServers": { "sample-library": { "command": "E:\\Dev\\SampleIndex\\bin\\publish\\SampleIndex.exe", "args": ["serve"] } } }
+```
+
+and for Claude Code:
+
+```powershell
+claude mcp add --scope user sample-library -- E:\Dev\SampleIndex\bin\publish\SampleIndex.exe serve
+```
+
+`claude mcp list` shows whether it connects. The server needs `J:\Wav\samples.db` and `models\clap-text\` next to the
+exe; `--db PATH` points it at another index.
+
+### Using it from Claude
+Ask in plain words; the server's instructions tell Claude which tool fits, and it chains them (search → get_sample
+→ similar_samples). Naming a tool ("use run_sql …") forces it. Results carry the full file path, so a DAW tool
+can load them directly.
 
 ### Tools
 All read-only. Filters shared by the search tools: `type` (loop / one-shot), `category`, `role`, `genre`,
@@ -175,7 +217,8 @@ review items.
 
 | What | Where |
 |---|---|
-| This repo | `E:\Dev\SampleIndex` |
+| This repo | `E:\Dev\SampleIndex`, GitHub `dragankoz/SampleIndex` (private), branch `main` |
+| Analyzer repo | `~/sample-analyzer` in WSL, GitHub `dragankoz/sample-analyzer` (private) |
 | Installed build | `E:\Dev\SampleIndex\bin\publish\` (exe + `models\clap-text\`, ~527 MB) |
 | CLAP text model | `models\clap-text\`: `clap_text.onnx` (501 MB, **not in git** — rebuild with the export script), `vocab.json`, `merges.txt`, `tokenizer_cases.json`, `info.json` |
 | Library / index | `J:\Wav`, `J:\Wav\samples.db`, `J:\Wav\_analysis\` |
